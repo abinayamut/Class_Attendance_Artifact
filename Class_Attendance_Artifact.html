@@ -1,0 +1,429 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Class Attendance</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow column, two tabs. A sticky save bar keeps Save and the confirmation in reach while scrolling 40 rows. */
+:root {
+  --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bg: #f4f7fa;
+  --surface: #ffffff;
+  --fg: #14202b;
+  --muted: #566878;
+  --line: #d9e1e8;
+  --chip: #e9eef3;
+  --accent: #1d5fc4;
+  --on-accent: #ffffff;
+  --ok-text: #0b6b34;
+  --ok-bg: #e1f3e8;
+  --ok-solid: #0f7a3d;
+  --on-ok: #ffffff;
+  --bad-text: #a3201a;
+  --bad-bg: #fbe5e3;
+  --bad-solid: #b3261e;
+  --on-bad: #ffffff;
+  --shadow: rgba(20, 32, 43, 0.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f161d;
+    --surface: #18222c;
+    --fg: #e8eef3;
+    --muted: #9fb0bf;
+    --line: #2c3a46;
+    --chip: #202c37;
+    --accent: #6aa7ff;
+    --on-accent: #08182e;
+    --ok-text: #6fd69a;
+    --ok-bg: #12301f;
+    --ok-solid: #4cc27f;
+    --on-ok: #06210f;
+    --bad-text: #ff9b93;
+    --bad-bg: #3a1613;
+    --bad-solid: #ff8a80;
+    --on-bad: #3b0a07;
+    --shadow: rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f161d;
+  --surface: #18222c;
+  --fg: #e8eef3;
+  --muted: #9fb0bf;
+  --line: #2c3a46;
+  --chip: #202c37;
+  --accent: #6aa7ff;
+  --on-accent: #08182e;
+  --ok-text: #6fd69a;
+  --ok-bg: #12301f;
+  --ok-solid: #4cc27f;
+  --on-ok: #06210f;
+  --bad-text: #ff9b93;
+  --bad-bg: #3a1613;
+  --bad-solid: #ff8a80;
+  --on-bad: #3b0a07;
+  --shadow: rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  background: var(--bg);
+  color: var(--fg);
+  padding-block: 20px 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; min-width: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+header { margin-bottom: 16px; }
+.eyebrow { margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font-family: var(--font-display); font-size: 30px; line-height: 1.15; font-weight: 700; text-wrap: balance; }
+.sub { margin: 6px 0 0; color: var(--muted); }
+
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--chip); border-radius: 12px; margin-bottom: 16px; }
+.tab { min-height: 48px; border: 0; border-radius: 9px; background: transparent; font-weight: 600; color: var(--muted); }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 3px var(--shadow); }
+
+.datebar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.datebar label { font-weight: 600; }
+.datebar input[type="date"] { min-height: 48px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.ghost { min-height: 48px; padding: 0 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-weight: 600; }
+.datelabel { margin: 10px 0 0; font-family: var(--font-display); font-size: 20px; font-weight: 500; }
+.pill { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 999px; background: var(--chip); color: var(--muted); font-size: 14px; font-weight: 600; }
+.pill.ok { background: var(--ok-bg); color: var(--ok-text); }
+
+.counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 12px; }
+.count { padding: 10px 12px; border-radius: 12px; background: var(--chip); min-width: 0; }
+.count b { display: block; font-family: var(--font-display); font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.count span { font-size: 14px; font-weight: 600; }
+.count.p { background: var(--ok-bg); color: var(--ok-text); }
+.count.a { background: var(--bad-bg); color: var(--bad-text); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.primary { min-height: 48px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.primary:disabled { background: var(--chip); color: var(--muted); cursor: not-allowed; }
+
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.row { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.who { display: flex; flex-direction: column; min-width: 0; }
+.roll { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.name { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.opt { min-height: 52px; padding: 0 12px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); font-weight: 600; font-size: 16px; }
+.opt.p[aria-pressed="true"] { background: var(--ok-solid); border-color: var(--ok-solid); color: var(--on-ok); }
+.opt.a[aria-pressed="true"] { background: var(--bad-solid); border-color: var(--bad-solid); color: var(--on-bad); }
+.row.is-p { border-color: var(--ok-solid); }
+.row.is-a { border-color: var(--bad-solid); }
+@media (min-width: 600px) {
+  .row { grid-template-columns: 1fr 280px; align-items: center; }
+}
+
+.savebar { position: sticky; bottom: env(safe-area-inset-bottom, 0px); margin-top: 16px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 -2px 12px var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+.msg { padding: 10px 12px; border-radius: 10px; font-weight: 600; background: var(--ok-bg); color: var(--ok-text); }
+.msg.warn { background: var(--bad-bg); color: var(--bad-text); }
+.saverow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.hint { color: var(--muted); font-size: 14px; font-weight: 500; }
+.saverow .primary { flex: 1 1 200px; min-height: 52px; font-size: 17px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-weight: 600; }
+.field select { min-height: 52px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; width: 100%; min-width: 0; }
+.card { margin-top: 16px; padding: 18px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.card h2 { margin: 0; font-family: var(--font-display); font-size: 24px; line-height: 1.2; overflow-wrap: anywhere; }
+.card .rollline { margin: 2px 0 0; color: var(--muted); font-weight: 600; }
+.bigpct { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.bigpct b { font-family: var(--font-display); font-size: 56px; line-height: 1; font-variant-numeric: tabular-nums; }
+.bigpct span { font-weight: 600; color: var(--muted); }
+.bigpct .flag { padding: 3px 10px; border-radius: 999px; font-size: 14px; background: var(--ok-bg); color: var(--ok-text); }
+.bigpct .flag.low { background: var(--bad-bg); color: var(--bad-text); }
+.bar { height: 12px; margin-top: 12px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--ok-solid); }
+.bar.low > span { background: var(--bad-solid); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.latest { margin: 16px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--chip); font-weight: 600; }
+.card h3 { margin: 20px 0 8px; font-family: var(--font-display); font-size: 18px; }
+.hist { list-style: none; margin: 0; padding: 0; }
+.hist li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.hist li:first-child { border-top: 0; }
+.hist .d { min-width: 0; }
+.tag { flex: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+.tag.p { background: var(--ok-bg); color: var(--ok-text); }
+.tag.a { background: var(--bad-bg); color: var(--bad-text); }
+.empty { color: var(--muted); }
+.note { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+
+footer { margin: 28px 0; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+footer p { margin: 0; font-size: 14px; color: var(--muted); flex: 1 1 240px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Attendance register</p>
+    <h1>Class Attendance</h1>
+    <p class="sub">40 sample students. Records are saved in this browser and stay after a refresh.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Screens">
+    <button class="tab" role="tab" id="tab-take" aria-selected="true" aria-controls="take" type="button">Take attendance</button>
+    <button class="tab" role="tab" id="tab-student" aria-selected="false" aria-controls="student" type="button">Student view</button>
+  </div>
+
+  <section id="take" role="tabpanel" aria-labelledby="tab-take">
+    <div class="datebar">
+      <label for="date">Date</label>
+      <input type="date" id="date">
+      <button class="ghost" id="todayBtn" type="button">Today</button>
+    </div>
+    <p class="datelabel" id="dateLabel"></p>
+    <span class="pill" id="status"></span>
+
+    <div class="counts" aria-live="polite">
+      <div class="count p"><b id="cP">0</b><span>Present</span></div>
+      <div class="count a"><b id="cA">0</b><span>Absent</span></div>
+      <div class="count"><b id="cU">0</b><span>Unmarked</span></div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="allP" type="button">Mark all present</button>
+      <button class="ghost" id="clear" type="button">Clear marks</button>
+    </div>
+
+    <ul class="list" id="list"></ul>
+
+    <div class="savebar">
+      <div id="msg" class="msg" role="status" hidden></div>
+      <div class="saverow">
+        <span class="hint" id="hint"></span>
+        <button class="primary" id="save" type="button">Save attendance</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="student" role="tabpanel" aria-labelledby="tab-student" hidden>
+    <div class="field">
+      <label for="studentSel">Choose a student</label>
+      <select id="studentSel"></select>
+    </div>
+    <div class="card" id="card"></div>
+    <p class="note">Read-only view for the parent demo. It shows what is saved in this browser.</p>
+  </section>
+
+  <footer>
+    <p>Want a clean slate for the demo? Reset restores the 40 sample students and sample attendance.</p>
+    <button class="ghost" id="reset" type="button">Reset sample data</button>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'class-attendance-v1';
+  var NAMES = ['Aadhira Raman','Aditya Krishnan','Akshaya Selvam','Anand Subramani','Anjali Nair','Arjun Venkatesh','Bharath Kumar','Chitra Devi','Deepak Raj','Divya Lakshmi','Elango Murugan','Farhan Sheikh','Gayathri Iyer','Harish Babu','Indhu Priya','Jayanth Reddy','Kavya Sundaram','Karthik Rajan','Lavanya Pillai','Mohammed Irfan','Nandhini Balaji','Naveen Chandran','Oviya Shankar','Pranav Gopal','Priyanka Das','Rahul Varma','Ramya Sekar','Sanjay Natarajan','Shalini Mohan','Siddharth Rao','Sneha Prakash','Surya Narayanan','Tamilselvi Arumugam','Uday Kiran','Vaishnavi Hari','Varun Thomas','Vignesh Anand','Yamini Ravi','Yogesh Kannan','Zoya Fernandes'];
+  var students = NAMES.map(function (n, i) { return { roll: '23CS' + String(i + 1).padStart(3, '0'), name: n }; });
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parse(s) { var p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function fmtLong(s) { return parse(s).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+  function fmtShort(s) { return parse(s).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+
+  var mem = null;
+  function read() {
+    try {
+      var r = localStorage.getItem(KEY);
+      if (r) { var o = JSON.parse(r); if (o && o.records) return o; }
+    } catch (e) {}
+    return mem;
+  }
+  function write() {
+    mem = state;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (e) { return false; }
+  }
+  function seed() {
+    var records = {}, d = new Date(), n = 0, k = 0;
+    while (n < 6) {
+      d.setDate(d.getDate() - 1);
+      var w = d.getDay();
+      if (w === 0 || w === 6) continue;
+      var marks = {};
+      students.forEach(function (s, i) { marks[s.roll] = ((i * 7 + k * 13 + i * k) % 9 === 0) ? 'A' : 'P'; });
+      records[iso(d)] = marks;
+      n++; k++;
+    }
+    return { records: records };
+  }
+
+  var state = read() || seed();
+  write();
+
+  var today = iso(new Date());
+  var date = today, draft = {}, dirty = false, msg = '', msgWarn = false, studentRoll = students[0].roll;
+
+  $('list').innerHTML = students.map(function (s) {
+    return '<li class="row" data-roll="' + s.roll + '">' +
+      '<div class="who"><span class="roll">' + s.roll + '</span><span class="name">' + esc(s.name) + '</span></div>' +
+      '<div class="opts">' +
+      '<button type="button" class="opt p" data-v="P" aria-pressed="false">✓ Present</button>' +
+      '<button type="button" class="opt a" data-v="A" aria-pressed="false">✕ Absent</button>' +
+      '</div></li>';
+  }).join('');
+
+  $('studentSel').innerHTML = students.map(function (s) {
+    return '<option value="' + s.roll + '">' + s.roll + ' — ' + esc(s.name) + '</option>';
+  }).join('');
+  $('date').max = today;
+
+  function counts() {
+    var p = 0, a = 0;
+    students.forEach(function (s) { var v = draft[s.roll]; if (v === 'P') p++; else if (v === 'A') a++; });
+    return { p: p, a: a, u: students.length - p - a };
+  }
+
+  function refresh() {
+    $('date').value = date;
+    $('dateLabel').textContent = fmtLong(date) + (date === today ? ' (today)' : '');
+    document.querySelectorAll('#list .row').forEach(function (li) {
+      var v = draft[li.dataset.roll];
+      li.classList.toggle('is-p', v === 'P');
+      li.classList.toggle('is-a', v === 'A');
+      li.querySelectorAll('.opt').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); });
+    });
+    var c = counts();
+    $('cP').textContent = c.p; $('cA').textContent = c.a; $('cU').textContent = c.u;
+
+    var saved = !!state.records[date];
+    var st = $('status');
+    if (saved && !dirty) { st.textContent = 'Saved ✓ You can edit and save again'; st.className = 'pill ok'; }
+    else if (saved) { st.textContent = 'Editing saved attendance — changes not saved yet'; st.className = 'pill'; }
+    else { st.textContent = 'Not saved yet'; st.className = 'pill'; }
+
+    var btn = $('save');
+    if (c.u > 0) { btn.disabled = true; btn.textContent = 'Mark ' + c.u + ' more to save'; }
+    else if (saved && !dirty) { btn.disabled = true; btn.textContent = 'Saved ✓'; }
+    else { btn.disabled = false; btn.textContent = saved ? 'Update attendance' : 'Save attendance'; }
+    $('hint').textContent = (students.length - c.u) + ' of ' + students.length + ' marked';
+
+    var m = $('msg');
+    m.hidden = !msg;
+    m.textContent = msg;
+    m.className = 'msg' + (msgWarn ? ' warn' : '');
+  }
+
+  function selectDate(d) {
+    date = d;
+    draft = Object.assign({}, state.records[d] || {});
+    dirty = false; msg = '';
+    refresh();
+  }
+
+  function renderStudent() {
+    var s = students.filter(function (x) { return x.roll === studentRoll; })[0];
+    var dates = Object.keys(state.records).filter(function (d) { return state.records[d][s.roll]; }).sort().reverse();
+    var p = 0, a = 0;
+    dates.forEach(function (d) { if (state.records[d][s.roll] === 'P') p++; else a++; });
+    var t = p + a;
+    var html = '<h2>' + esc(s.name) + '</h2><p class="rollline">Roll number ' + s.roll + '</p>';
+    if (!t) {
+      html += '<p class="empty">No attendance has been recorded for this student yet.</p>';
+    } else {
+      var pct = Math.round(p / t * 1000) / 10;
+      var low = pct < 75;
+      html += '<div class="bigpct"><b>' + pct + '%</b><span>attendance</span><span class="flag' + (low ? ' low' : '') + '">' + (low ? 'Below 75%' : 'On track') + '</span></div>' +
+        '<div class="bar' + (low ? ' low' : '') + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="Attendance percentage"><span style="width:' + pct + '%"></span></div>' +
+        '<div class="stats"><div class="count p"><b>' + p + '</b><span>Present</span></div><div class="count a"><b>' + a + '</b><span>Absent</span></div><div class="count"><b>' + t + '</b><span>Class days</span></div></div>';
+      var lv = state.records[dates[0]][s.roll];
+      html += '<p class="latest">Latest: ' + fmtShort(dates[0]) + ' — ' + (lv === 'P' ? 'Present' : 'Absent') + '</p>';
+      html += '<h3>Date-by-date history</h3><ul class="hist">' + dates.map(function (d) {
+        var v = state.records[d][s.roll];
+        return '<li><span class="d">' + fmtShort(d) + '</span><span class="tag ' + (v === 'P' ? 'p' : 'a') + '">' + (v === 'P' ? '✓ Present' : '✕ Absent') + '</span></li>';
+      }).join('') + '</ul>';
+    }
+    $('card').innerHTML = html;
+  }
+
+  function setTab(t) {
+    var take = t === 'take';
+    $('take').hidden = !take; $('student').hidden = take;
+    $('tab-take').setAttribute('aria-selected', String(take));
+    $('tab-student').setAttribute('aria-selected', String(!take));
+    if (!take) renderStudent();
+  }
+
+  $('tab-take').addEventListener('click', function () { setTab('take'); });
+  $('tab-student').addEventListener('click', function () { setTab('student'); });
+  $('date').addEventListener('change', function (e) { if (e.target.value) selectDate(e.target.value); });
+  $('todayBtn').addEventListener('click', function () { selectDate(today); });
+
+  $('list').addEventListener('click', function (e) {
+    var b = e.target.closest('.opt');
+    if (!b) return;
+    var li = b.closest('.row');
+    draft[li.dataset.roll] = b.dataset.v;
+    dirty = true; msg = '';
+    refresh();
+  });
+  $('allP').addEventListener('click', function () {
+    students.forEach(function (s) { draft[s.roll] = 'P'; });
+    dirty = true; msg = ''; refresh();
+  });
+  $('clear').addEventListener('click', function () {
+    draft = {}; dirty = true; msg = ''; refresh();
+  });
+  $('save').addEventListener('click', function () {
+    var c = counts();
+    if (c.u > 0) return;
+    var existed = !!state.records[date];
+    state.records[date] = Object.assign({}, draft);
+    var ok = write();
+    dirty = false;
+    msgWarn = !ok;
+    msg = (existed ? 'Updated' : 'Saved') + ' attendance for ' + fmtShort(date) + ': ' + c.p + ' present, ' + c.a + ' absent.' + (ok ? '' : ' Browser storage is blocked, so this is kept only until the page closes.');
+    refresh();
+  });
+  $('studentSel').addEventListener('change', function (e) { studentRoll = e.target.value; renderStudent(); });
+
+  var resetTimer = null;
+  $('reset').addEventListener('click', function () {
+    var b = $('reset');
+    if (b.dataset.armed !== '1') {
+      b.dataset.armed = '1';
+      b.textContent = 'Tap again to erase and reset';
+      resetTimer = setTimeout(function () { b.dataset.armed = ''; b.textContent = 'Reset sample data'; }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer);
+    b.dataset.armed = ''; b.textContent = 'Reset sample data';
+    state = seed(); write();
+    selectDate(date);
+    renderStudent();
+    msgWarn = false; msg = 'Sample data restored.'; refresh();
+  });
+
+  selectDate(today);
+  renderStudent();
+})();
+</script>
+
+</body>
+</html>
+
+</body></html>
